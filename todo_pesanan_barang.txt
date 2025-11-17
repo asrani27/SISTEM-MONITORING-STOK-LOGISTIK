@@ -1,0 +1,14 @@
+- [ ] Membuat migration untuk table pesanan_barang
+- [ ] Membuat migration untuk table detail_pesanan_barang  
+- [ ] Membuat migration untuk table keranjang (temporary)
+- [ ] Membuat model PesananBarang dengan relasi
+- [ ] Membuat model DetailPesananBarang dengan relasi
+- [ ] Membuat model Keranjang dengan relasi
+- [ ] Membuat PesananBarangController dengan CRUD
+- [ ] Membuat view index pesanan barang
+- [ ] Membuat view create pesanan barang (dengan keranjang)
+- [ ] Membuat view edit pesanan barang
+- [ ] Membuat view show pesanan barang
+- [ ] Menambahkan routes untuk pesanan barang
+- [ ] Update sidebar menu dengan link pesanan barang
+- [ ] Test fitur CRUD pesanan barang

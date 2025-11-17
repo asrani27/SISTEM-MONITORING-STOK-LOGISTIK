@@ -1,0 +1,10 @@
+- [x] Check current routes in web.php for pesanan barang
+- [x] Examine current pesanan views design
+- [x] Check supplier and admin desa views for design reference
+- [x] Update routes from /pesanan-barang to /bpbd/pesanan-barang
+- [x] Update sidebar navigation links
+- [x] Update pesanan index view with Tailwind design
+- [x] Update pesanan create view with Tailwind design
+- [x] Update pesanan edit view with Tailwind design
+- [x] Update pesanan show view with Tailwind design
+- [x] Test the updated routes and design
