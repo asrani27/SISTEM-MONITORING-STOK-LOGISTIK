@@ -131,10 +131,6 @@
                         <span class="text-gray-700">Admin Desa:</span>
                         <code class="bg-white px-2 py-1 rounded border border-purple-200">admin_desa / admin_desa</code>
                     </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-700">Supplier:</span>
-                        <code class="bg-white px-2 py-1 rounded border border-purple-200">supplier / supplier</code>
-                    </div>
                 </div>
             </div>
         </div>
