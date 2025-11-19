@@ -22,12 +22,12 @@
                     @csrf
                     
                     <!-- Bulan dan Tahun Row -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8" id="periodeFields">
                         <!-- Pilih Bulan -->
                         <div>
                             <label for="bulan" class="block text-sm font-medium text-gray-700 mb-2">
                                 <i class="fas fa-calendar-alt mr-2 text-purple-600"></i>
-                                Pilih Bulan
+                                Pilih Bulan <span id="bulanRequired" class="text-red-500">*</span>
                             </label>
                             <select id="bulan" name="bulan" required
                                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 hover:border-gray-400 shadow-sm">
@@ -51,7 +51,7 @@
                         <div>
                             <label for="tahun" class="block text-sm font-medium text-gray-700 mb-2">
                                 <i class="fas fa-calendar mr-2 text-purple-600"></i>
-                                Pilih Tahun
+                                Pilih Tahun <span id="tahunRequired" class="text-red-500">*</span>
                             </label>
                             <select id="tahun" name="tahun" required
                                     class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 hover:border-gray-400 shadow-sm">
@@ -190,7 +190,8 @@
             <h3 class="text-sm font-medium text-blue-900">Informasi Laporan</h3>
             <div class="mt-2 text-sm text-blue-700">
                 <ul class="list-disc list-inside space-y-1">
-                    <li>Pilih bulan dan tahun periode laporan yang ingin dicetak</li>
+                    <li>Pilih bulan dan tahun periode laporan yang ingin dicetak (kecuali Rekap Barang Bantuan)</li>
+                    <li>Rekap Barang Bantuan dapat mencetak semua data tanpa memilih periode</li>
                     <li>Pilih jenis laporan sesuai kebutuhan data yang ingin ditampilkan</li>
                     <li>Laporan akan dibuka dalam tab baru dalam format PDF</li>
                     <li>Pastikan semua field terisi dengan benar sebelum mencetak</li>
@@ -209,6 +210,26 @@ function resetForm() {
     document.getElementById('tahun').value = '';
     const radioButtons = document.querySelectorAll('input[name="jenis_laporan"]');
     radioButtons.forEach(radio => radio.checked = false);
+    
+    // Reset field requirements to default (show fields and make them required)
+    const bulanField = document.getElementById('bulan');
+    const tahunField = document.getElementById('tahun');
+    const bulanRequired = document.getElementById('bulanRequired');
+    const tahunRequired = document.getElementById('tahunRequired');
+    const periodeFields = document.getElementById('periodeFields');
+    
+    bulanField.setAttribute('required', 'required');
+    tahunField.setAttribute('required', 'required');
+    bulanRequired.style.display = 'inline';
+    tahunRequired.style.display = 'inline';
+    periodeFields.style.display = 'grid';
+    
+    // Remove all selected states from radio buttons
+    radioButtons.forEach(radio => {
+        const label = radio.closest('label');
+        label.classList.remove('border-purple-600', 'bg-purple-50');
+        label.classList.add('border-gray-200');
+    });
 }
 
 // Add visual feedback for radio button selection
@@ -227,7 +248,45 @@ document.querySelectorAll('input[name="jenis_laporan"]').forEach(radio => {
             label.classList.remove('border-gray-200');
             label.classList.add('border-purple-600', 'bg-purple-50');
         }
+        
+        // Handle field requirements based on selected report type
+        updateFieldRequirements(this.value);
     });
+});
+
+// Function to update field requirements
+function updateFieldRequirements(reportType) {
+    const bulanField = document.getElementById('bulan');
+    const tahunField = document.getElementById('tahun');
+    const bulanRequired = document.getElementById('bulanRequired');
+    const tahunRequired = document.getElementById('tahunRequired');
+    const periodeFields = document.getElementById('periodeFields');
+    
+    if (reportType === 'rekap_barang') {
+        // For Rekap Barang, make fields optional and hide them
+        bulanField.removeAttribute('required');
+        tahunField.removeAttribute('required');
+        bulanRequired.style.display = 'none';
+        tahunRequired.style.display = 'none';
+        periodeFields.style.display = 'none';
+        bulanField.value = '';
+        tahunField.value = '';
+    } else {
+        // For other reports, make fields required and show them
+        bulanField.setAttribute('required', 'required');
+        tahunField.setAttribute('required', 'required');
+        bulanRequired.style.display = 'inline';
+        tahunRequired.style.display = 'inline';
+        periodeFields.style.display = 'grid';
+    }
+}
+
+// Initialize field requirements on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const selectedReport = document.querySelector('input[name="jenis_laporan"]:checked');
+    if (selectedReport) {
+        updateFieldRequirements(selectedReport.value);
+    }
 });
 
 // Add animation on form submission

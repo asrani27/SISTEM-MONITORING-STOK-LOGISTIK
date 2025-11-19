@@ -8,6 +8,7 @@ use App\Models\DetailPenyaluran;
 use App\Models\BarangBantuan;
 use App\Models\PenerimaanBarang;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class BpbdLaporanController extends Controller
 {
@@ -25,17 +26,27 @@ class BpbdLaporanController extends Controller
     public function cetak(Request $request)
     {
         $request->validate([
-            'bulan' => 'required|string',
-            'tahun' => 'required|string|digits:4',
             'jenis_laporan' => 'required|in:rekap_permohonan,rekap_penyaluran,rekap_penerima,rekap_barang'
         ]);
 
-        $bulan = $request->bulan;
-        $tahun = $request->tahun;
         $jenisLaporan = $request->jenis_laporan;
-
-        // Format nama bulan
-        $namaBulan = $this->getNamaBulan($bulan);
+        
+        // For rekap_barang, bulan and tahun are optional
+        if ($jenisLaporan === 'rekap_barang') {
+            $bulan = $request->bulan ?? null;
+            $tahun = $request->tahun ?? null;
+            $namaBulan = 'Semua Periode';
+        } else {
+            // For other reports, bulan and tahun are required
+            $request->validate([
+                'bulan' => 'required|string',
+                'tahun' => 'required|string|digits:4'
+            ]);
+            
+            $bulan = $request->bulan;
+            $tahun = $request->tahun;
+            $namaBulan = $this->getNamaBulan($bulan);
+        }
         
         switch ($jenisLaporan) {
             case 'rekap_permohonan':
@@ -80,13 +91,19 @@ class BpbdLaporanController extends Controller
             'tahun' => $tahun
         ];
 
-        // Untuk sementara return view, nanti bisa diganti dengan PDF generation
-        return view('bpbd.laporan.pdf.rekap_permohonan', $viewData);
+        // Generate PDF
+        $pdf = Pdf::loadView('bpbd.laporan.pdf.rekap_permohonan', $viewData);
+        
+        // Set paper orientation and size
+        $pdf->setPaper('A4', 'landscape');
+        
+        // Stream the PDF to browser
+        return $pdf->stream("rekap_permohonan_{$bulan}_{$tahun}.pdf");
     }
 
     private function cetakRekapPenyaluran($bulan, $tahun, $namaBulan)
     {
-        $data = Penyaluran::with(['permohonan.adminDesa', 'detailPenyaluran.penerimaBantuan'])
+        $data = Penyaluran::with(['permohonan.adminDesa', 'detailPenyalurans.penerimaBantuan'])
             ->whereYear('tanggal', $tahun)
             ->whereMonth('tanggal', $bulan)
             ->orderBy('tanggal', 'desc')
@@ -94,7 +111,7 @@ class BpbdLaporanController extends Controller
 
         $totalPenyaluran = $data->count();
         $totalPenerima = $data->sum(function($penyaluran) {
-            return $penyaluran->detailPenyaluran->count();
+            return $penyaluran->detailPenyalurans->count();
         });
 
         $viewData = [
@@ -107,8 +124,14 @@ class BpbdLaporanController extends Controller
             'tahun' => $tahun
         ];
 
-        // Untuk sementara return view, nanti bisa diganti dengan PDF generation
-        return view('bpbd.laporan.pdf.rekap_penyaluran', $viewData);
+        // Generate PDF
+        $pdf = Pdf::loadView('bpbd.laporan.pdf.rekap_penyaluran', $viewData);
+        
+        // Set paper orientation and size
+        $pdf->setPaper('A4', 'landscape');
+        
+        // Stream the PDF to browser
+        return $pdf->stream("rekap_penyaluran_{$bulan}_{$tahun}.pdf");
     }
 
     private function cetakRekapPenerima($bulan, $tahun, $namaBulan)
@@ -125,7 +148,7 @@ class BpbdLaporanController extends Controller
 
         // Group by desa
         $penerimaPerDesa = $data->groupBy(function($item) {
-            return $item->penyaluran->permohonan->adminDesa->nama_desa ?? 'Tidak Diketahui';
+            return $item->penyaluran->permohonan->adminDesa->desa ?? 'Tidak Diketahui';
         });
 
         $viewData = [
@@ -138,73 +161,35 @@ class BpbdLaporanController extends Controller
             'tahun' => $tahun
         ];
 
-        // Untuk sementara return view, nanti bisa diganti dengan PDF generation
-        return view('bpbd.laporan.pdf.rekap_penerima', $viewData);
+        // Generate PDF
+        $pdf = Pdf::loadView('bpbd.laporan.pdf.rekap_penerima', $viewData);
+        
+        // Set paper orientation and size
+        $pdf->setPaper('A4', 'landscape');
+        
+        // Stream the PDF to browser
+        return $pdf->stream("rekap_penerima_{$bulan}_{$tahun}.pdf");
     }
 
     private function cetakRekapBarang($bulan, $tahun, $namaBulan)
     {
-        // Get semua barang dengan stok saat ini
+        // Get semua barang dari table barang_bantuans
         $barang = BarangBantuan::orderBy('nama_barang')->get();
-        
-        // Get barang masuk periode ini
-        $barangMasuk = PenerimaanBarang::with(['detailPenerimaanBarang.barangBantuan'])
-            ->whereYear('tanggal', $tahun)
-            ->whereMonth('tanggal', $bulan)
-            ->get();
-
-        // Group barang masuk per jenis
-        $rekapMasuk = [];
-        $totalMasuk = 0;
-        foreach ($barangMasuk as $penerimaan) {
-            foreach ($penerimaan->detailPenerimaanBarang as $detail) {
-                $namaBarang = $detail->barangBantuan->nama_barang;
-                $jumlah = $detail->jumlah;
-                
-                if (!isset($rekapMasuk[$namaBarang])) {
-                    $rekapMasuk[$namaBarang] = 0;
-                }
-                $rekapMasuk[$namaBarang] += $jumlah;
-                $totalMasuk += $jumlah;
-            }
-        }
-
-        // Get barang keluar periode ini
-        $barangKeluar = DetailPenyaluran::with(['barangBantuan'])
-            ->whereHas('penyaluran', function($query) use ($bulan, $tahun) {
-                $query->whereYear('tanggal', $tahun)
-                      ->whereMonth('tanggal', $bulan);
-            })
-            ->get();
-
-        // Group barang keluar per jenis
-        $rekapKeluar = [];
-        $totalKeluar = 0;
-        foreach ($barangKeluar as $detail) {
-            $namaBarang = $detail->barangBantuan->nama_barang;
-            $jumlah = $detail->jumlah ?? 1; // Asumsi 1 jika tidak ada field jumlah
-            
-            if (!isset($rekapKeluar[$namaBarang])) {
-                $rekapKeluar[$namaBarang] = 0;
-            }
-            $rekapKeluar[$namaBarang] += $jumlah;
-            $totalKeluar += $jumlah;
-        }
 
         $viewData = [
-            'title' => "Rekap Stok Barang Bantuan",
-            'periode' => "$namaBulan $tahun",
-            'barang' => $barang,
-            'rekapMasuk' => $rekapMasuk,
-            'rekapKeluar' => $rekapKeluar,
-            'totalMasuk' => $totalMasuk,
-            'totalKeluar' => $totalKeluar,
-            'bulan' => $bulan,
-            'tahun' => $tahun
+            'title' => "Rekap Barang Bantuan",
+            'periode' => "Semua Data",
+            'barang' => $barang
         ];
 
-        // Untuk sementara return view, nanti bisa diganti dengan PDF generation
-        return view('bpbd.laporan.pdf.rekap_barang', $viewData);
+        // Generate PDF
+        $pdf = Pdf::loadView('bpbd.laporan.pdf.rekap_barang', $viewData);
+        
+        // Set paper orientation and size
+        $pdf->setPaper('A4', 'landscape');
+        
+        // Stream PDF to browser
+        return $pdf->stream("rekap_barang.pdf");
     }
 
     private function getNamaBulan($bulan)
