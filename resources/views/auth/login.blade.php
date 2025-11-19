@@ -117,22 +117,6 @@
                 </button>
             </form>
 
-            <!-- Demo Accounts -->
-            <div class="mt-8 p-4 bg-purple-50 rounded-lg border border-purple-200">
-                <h3 class="text-sm font-semibold text-purple-800 mb-3">
-                    <i class="fas fa-info-circle mr-2"></i>Akun Demo
-                </h3>
-                <div class="space-y-2 text-xs">
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-700">Admin BPBD:</span>
-                        <code class="bg-white px-2 py-1 rounded border border-purple-200">admin_bpbd / admin_bpbd</code>
-                    </div>
-                    <div class="flex justify-between items-center">
-                        <span class="text-gray-700">Admin Desa:</span>
-                        <code class="bg-white px-2 py-1 rounded border border-purple-200">admin_desa / admin_desa</code>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Footer -->
