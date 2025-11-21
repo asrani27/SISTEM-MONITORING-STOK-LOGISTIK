@@ -202,4 +202,53 @@ class PenyaluranController extends Controller
         return redirect()->route('penyaluran.index')
             ->with('success', 'Data penyaluran berhasil dihapus');
     }
+
+    /**
+     * Display a listing of penyaluran for admin desa (read-only with search).
+     */
+    public function adminDesaIndex(Request $request)
+    {
+        // Get current admin desa user
+        $user = auth()->user();
+        $adminDesa = $user->adminDesa;
+        
+        $query = Penyaluran::with(['permohonan.adminDesa', 'detailPenyalurans.barangBantuan', 'detailPenyalurans.penerimaBantuan'])
+            ->whereHas('permohonan', function($q) use ($adminDesa) {
+                $q->where('admin_desa_id', $adminDesa->id);
+            });
+
+        // Search by nomor
+        if ($request->has('search') && $request->search) {
+            $query->where('nomor', 'like', '%' . $request->search . '%');
+        }
+
+        // Filter by tanggal
+        if ($request->has('tanggal_awal') && $request->tanggal_awal) {
+            $query->whereDate('tanggal', '>=', $request->tanggal_awal);
+        }
+        if ($request->has('tanggal_akhir') && $request->tanggal_akhir) {
+            $query->whereDate('tanggal', '<=', $request->tanggal_akhir);
+        }
+
+        $penyalurans = $query->orderBy('tanggal', 'desc')->paginate(10);
+
+        return view('admin_desa.penyaluran.index', compact('penyalurans'));
+    }
+
+    /**
+     * Display the specified penyaluran for admin desa.
+     */
+    public function adminDesaShow(Penyaluran $penyaluran)
+    {
+        // Check if this penyaluran belongs to current admin desa
+        $user = auth()->user();
+        $adminDesa = $user->adminDesa;
+        if (!$penyaluran->permohonan || $penyaluran->permohonan->admin_desa_id !== $adminDesa->id) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $penyaluran->load(['permohonan.adminDesa', 'detailPenyalurans.barangBantuan', 'detailPenyalurans.penerimaBantuan']);
+        
+        return view('admin_desa.penyaluran.show', compact('penyaluran'));
+    }
 }

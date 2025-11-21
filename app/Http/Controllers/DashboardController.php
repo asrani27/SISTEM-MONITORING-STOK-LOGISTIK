@@ -18,6 +18,7 @@ class DashboardController extends Controller
             'admin_bpbd' => $this->adminBpbdDashboard(),
             'admin_desa' => $this->adminDesaDashboard(),
             'supplier' => $this->supplierDashboard(),
+            'kabid-kedlog' => $this->kabidKedlogDashboard(),
             default => $this->userDashboard(),
         };
     }
@@ -29,6 +30,15 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         return view('dashboard.admin_bpbd', compact('user'));
+    }
+
+    /**
+     * Kabid Kedlog Dashboard
+     */
+    public function kabidKedlog()
+    {
+        $user = Auth::user();
+        return view('dashboard.kabid-kedlog', compact('user'));
     }
 
     /**
@@ -80,6 +90,14 @@ class DashboardController extends Controller
     private function supplierDashboard()
     {
         return $this->supplier();
+    }
+
+    /**
+     * Private method for kabid-kedlog dashboard
+     */
+    private function kabidKedlogDashboard()
+    {
+        return $this->kabidKedlog();
     }
 
     /**

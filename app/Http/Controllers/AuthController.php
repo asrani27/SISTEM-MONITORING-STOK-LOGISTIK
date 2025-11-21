@@ -28,14 +28,14 @@ class AuthController extends Controller
 
         if (Auth::attempt(['username' => $credentials['username'], 'password' => $credentials['password']])) {
             $request->session()->regenerate();
-            
+
             $user = Auth::user();
-            
+
             // Redirect based on user role
-            return match($user->role) {
+            return match ($user->role) {
                 'admin_bpbd' => redirect()->route('dashboard.admin_bpbd'),
                 'admin_desa' => redirect()->route('dashboard.admin_desa'),
-                'supplier' => redirect()->route('dashboard.supplier'),
+                'kabid-kedlog' => redirect()->route('dashboard.kabid_kedlog'),
                 default => redirect()->route('dashboard.user'),
             };
         }
@@ -51,10 +51,10 @@ class AuthController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
-        
+
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
+
         return redirect()->route('login');
     }
 }

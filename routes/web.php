@@ -14,6 +14,9 @@ use App\Http\Controllers\BpbdPermohonanController;
 use App\Http\Controllers\BpbdPenerimaController;
 use App\Http\Controllers\BpbdLaporanController;
 use App\Http\Controllers\PenyaluranController;
+use App\Http\Controllers\KabidKedlogPenerimaController;
+use App\Http\Controllers\KabidKedlogPermohonanController;
+use App\Http\Controllers\KabidKedlogPenyaluranController;
 
 // Redirect root to login
 Route::get('/', function () {
@@ -34,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard/admin-bpbd', [DashboardController::class, 'adminBpbd'])->name('dashboard.admin_bpbd');
     Route::get('/dashboard/admin-desa', [DashboardController::class, 'adminDesa'])->name('dashboard.admin_desa');
     Route::get('/dashboard/supplier', [DashboardController::class, 'supplier'])->name('dashboard.supplier');
+    Route::get('/dashboard/kabid-kedlog', [DashboardController::class, 'kabidKedlog'])->name('dashboard.kabid_kedlog');
     Route::get('/dashboard/user', [DashboardController::class, 'user'])->name('dashboard.user');
 
     // User Admin BPBD CRUD routes
@@ -128,6 +132,12 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/{id}', [PenerimaBantuanController::class, 'destroy'])->name('destroy');
     });
 
+    // Admin Desa Penyaluran routes (read-only with search)
+    Route::prefix('admin_desa/penyaluran')->name('admin_desa.penyaluran.')->group(function () {
+        Route::get('/', [PenyaluranController::class, 'adminDesaIndex'])->name('index');
+        Route::get('/{penyaluran}', [PenyaluranController::class, 'adminDesaShow'])->name('show');
+    });
+
     // Permohonan Bantuan CRUD routes
     Route::prefix('admin_desa/permohonan')->name('admin_desa.permohonan.')->group(function () {
         Route::get('/', [PermohonanController::class, 'index'])->name('index');
@@ -137,5 +147,23 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{permohonan}/edit', [PermohonanController::class, 'edit'])->name('edit');
         Route::put('/{permohonan}', [PermohonanController::class, 'update'])->name('update');
         Route::delete('/{permohonan}', [PermohonanController::class, 'destroy'])->name('destroy');
+    });
+
+    // Kabid Kedlog Penerima Bantuan routes (read-only with search)
+    Route::prefix('kabid_kedlog/penerima')->name('kabid_kedlog.penerima.')->group(function () {
+        Route::get('/', [KabidKedlogPenerimaController::class, 'index'])->name('index');
+        Route::get('/{id}', [KabidKedlogPenerimaController::class, 'show'])->name('show');
+    });
+
+    // Kabid Kedlog Permohonan Bantuan routes (read-only with search)
+    Route::prefix('kabid_kedlog/permohonan')->name('kabid_kedlog.permohonan.')->group(function () {
+        Route::get('/', [KabidKedlogPermohonanController::class, 'index'])->name('index');
+        Route::get('/{id}', [KabidKedlogPermohonanController::class, 'show'])->name('show');
+    });
+
+    // Kabid Kedlog Penyaluran routes (read-only with search)
+    Route::prefix('kabid_kedlog/penyaluran')->name('kabid_kedlog.penyaluran.')->group(function () {
+        Route::get('/', [KabidKedlogPenyaluranController::class, 'index'])->name('index');
+        Route::get('/{penyaluran}', [KabidKedlogPenyaluranController::class, 'show'])->name('show');
     });
 });

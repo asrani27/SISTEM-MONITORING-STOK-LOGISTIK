@@ -14,55 +14,71 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         // Create Admin BPBD user
-        User::create([
+        User::firstOrCreate([
+            'email' => 'admin_bpbd@example.com'
+        ], [
             'name' => 'Admin BPBD',
-            'email' => 'admin_bpbd@example.com',
             'username' => 'admin_bpbd',
             'password' => Hash::make('admin_bpbd'),
             'role' => 'admin_bpbd',
         ]);
 
         // Create Admin Desa user
-        User::create([
+        User::firstOrCreate([
+            'email' => 'admin_desa@example.com'
+        ], [
             'name' => 'Admin Desa',
-            'email' => 'admin_desa@example.com',
             'username' => 'admin_desa',
             'password' => Hash::make('admin_desa'),
             'role' => 'admin_desa',
         ]);
 
         // Create Supplier user
-        User::create([
+        User::firstOrCreate([
+            'email' => 'supplier@example.com'
+        ], [
             'name' => 'Supplier',
-            'email' => 'supplier@example.com',
             'username' => 'supplier',
             'password' => Hash::make('supplier'),
             'role' => 'supplier',
         ]);
 
         // Create additional sample users for testing
-        User::create([
+        User::firstOrCreate([
+            'email' => 'ahmad@example.com'
+        ], [
             'name' => 'Ahmad Wijaya',
-            'email' => 'ahmad@example.com',
             'username' => 'ahmad_wijaya',
             'password' => Hash::make('password123'),
             'role' => 'admin_bpbd',
         ]);
 
-        User::create([
+        User::firstOrCreate([
+            'email' => 'siti@example.com'
+        ], [
             'name' => 'Siti Nurhaliza',
-            'email' => 'siti@example.com',
             'username' => 'siti_nurhaliza',
             'password' => Hash::make('password123'),
             'role' => 'admin_desa',
         ]);
 
-        User::create([
+        User::firstOrCreate([
+            'email' => 'info@suksesmakmur.com'
+        ], [
             'name' => 'PT. Sukses Makmur',
-            'email' => 'info@suksesmakmur.com',
             'username' => 'sukses_makmur',
             'password' => Hash::make('password123'),
             'role' => 'supplier',
+        ]);
+
+        // Create Kabid Kedlog user
+        User::firstOrCreate([
+            'email' => 'kabid-kedlog@example.com'
+        ], [
+            'name' => 'kabid-kedlog',
+            'username' => 'kabid-kedlog',
+            'password' => Hash::make('kabid-kedlog'),
+            'role' => 'kabid-kedlog',
         ]);
     }
 }

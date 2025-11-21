@@ -48,7 +48,7 @@ class PermohonanController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('jumlah_KK', 'like', '%' . $search . '%')
-                  ->orWhere('jumlah_jiwa', 'like', '%' . $search . '%');
+                    ->orWhere('jumlah_jiwa', 'like', '%' . $search . '%');
             });
         }
 
@@ -110,7 +110,7 @@ class PermohonanController extends Controller
         // Check if the permohonan belongs to the current admin desa
         $user = Auth::user();
         $adminDesa = $user->adminDesa;
-        
+
         if (!$adminDesa || $permohonan->admin_desa_id !== $adminDesa->id) {
             return redirect()->route('admin_desa.permohonan.index')->with('error', 'Anda tidak memiliki akses ke permohonan ini');
         }

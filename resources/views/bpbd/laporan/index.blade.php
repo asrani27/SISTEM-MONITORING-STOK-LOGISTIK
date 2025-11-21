@@ -292,8 +292,17 @@ document.addEventListener('DOMContentLoaded', function() {
 // Add animation on form submission
 document.querySelector('form').addEventListener('submit', function() {
     const submitBtn = document.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    
+    // Show loading state
     submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mencetak...';
     submitBtn.disabled = true;
+    
+    // Re-enable button after 2 seconds since form opens in new tab
+    setTimeout(function() {
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    }, 2000);
 });
 </script>
 @endpush

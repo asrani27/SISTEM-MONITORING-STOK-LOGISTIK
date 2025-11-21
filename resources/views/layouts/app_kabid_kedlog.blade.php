@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,19 +11,24 @@
         .gradient-bg {
             background: linear-gradient(135deg, #fb923c 0%, #ea580c 100%);
         }
+
         .card-hover {
             transition: all 0.3s ease;
         }
+
         .card-hover:hover {
             transform: translateY(-5px);
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
         }
+
         .sidebar-transition {
             transition: transform 0.3s ease-in-out;
         }
+
         .sidebar-hidden {
             transform: translateX(-100%);
         }
+
         @media (min-width: 768px) {
             .sidebar-hidden {
                 transform: translateX(0);
@@ -30,6 +36,7 @@
         }
     </style>
 </head>
+
 <body class="bg-gray-50">
     <!-- Header -->
     <header class="gradient-bg shadow-lg fixed top-0 left-0 right-0 z-40 md:static md:z-auto">
@@ -62,7 +69,7 @@
 
     <div class="flex pt-16 md:pt-0">
         <!-- Sidebar -->
-        @include('layouts.sidebar_supplier')
+        @include('layouts.sidebar_kabid_kedlog')
 
         <!-- Main Content -->
         <main class="flex-1 p-4 md:p-8">
@@ -78,14 +85,16 @@
             </div>
             <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Konfirmasi Keluar</h3>
             <p class="text-gray-600 text-center mb-6">Apakah Anda yakin ingin keluar dari sistem?</p>
-            
+
             <div class="flex space-x-3">
-                <button onclick="hideLogoutModal()" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium">
+                <button onclick="hideLogoutModal()"
+                    class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition font-medium">
                     Batal
                 </button>
                 <form action="{{ route('logout') }}" method="POST" class="flex-1">
                     @csrf
-                    <button type="submit" class="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium">
+                    <button type="submit"
+                        class="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition font-medium">
                         Ya, Keluar
                     </button>
                 </form>
@@ -137,4 +146,5 @@
         }
     </script>
 </body>
+
 </html>
